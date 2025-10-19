@@ -1,0 +1,135 @@
+body {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f5f7fa;
+}
+
+/* 🔹 Top add-book bar */
+.bookadd {
+    margin: 10px;
+    width: calc(100% - 20px);
+    background-color: #f4f4f4;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    border: 2px solid #fd0a0a;
+    border-radius: 10px;
+}
+
+.input {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 12px;
+}
+
+.input label {
+    font-size: 18px;
+    font-weight: 600;
+}
+
+.input input {
+    width: 300px;
+    font-size: 16px;
+    padding: 8px 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.input button {
+    width: 110px;
+    height: 40px;
+    font-size: 16px;
+    background-color: #28a745;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: 0.2s ease;
+}
+.input button:hover {
+    background-color: #ffa200;
+    transform: scale(1.05);
+}
+
+/* 🔹 Book container (flex row layout) */
+.bookhistory {
+    margin: 10px;
+    width: calc(100% - 20px);
+    min-height: 100vh;
+    background-color: #fff;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border: 2px solid #707070;
+
+    display: flex;
+    flex-wrap: wrap;            /* ✅ allows boxes to wrap to next row */
+    gap: 15px;                  /* ✅ space between boxes */
+    justify-content: flex-start;
+    align-items: flex-start;
+}
+
+/* 🔹 Each book box */
+.bookitem {
+    width: 20vh;                /* ✅ fixed width */
+    height: 20vh;               /* ✅ fixed height */
+    background: #f9f9f9;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+
+    display: flex;
+    flex-direction: column;  
+       /* content stacked inside */
+    justify-content: center;
+    
+    align-items: center;
+   
+    transition: all 0.2s ease-in-out;
+    text-align: center;
+}
+
+/* subtle hover lift */
+.bookitem:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    background: #fff;
+}
+
+.bookitem h3 {
+    font-size: 1.1rem;
+    color: #333;
+    margin: 0;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.bookitem p {
+    font-size: 0.8rem;
+    color: #555;
+    margin: 4px 0;
+}
+
+/* 🔹 Button inside each box */
+.bookitem button {
+    background-color: #ff4d4d;
+    color: white;
+    border: none;
+    padding: 8px 14px;
+    cursor: pointer;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.bookitem button:hover {
+    background-color: #e04343;
+    transform: scale(1.05);
+}

@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="style.css">
+<style>
+
+   .bookhistory{
+   
+    gap: 10px;
+    margin: 20px;
+  width: auto;
+  height: 100px;
+   }
+#showhistory{
+    margin-left: 80px;
+    
+    background-color: rgb(0, 0, 0);
+    color: rgb(255, 255, 255);
+    border-radius: 5px;
+    cursor: pointer;
+}
+#style{
+    margin-left: 20px;
+    
+    background-color: rgb(63, 255, 5);
+    color: rgb(255, 255, 255);
+    border-radius: 5px;
+    cursor: pointer;
+}
+.bookhistorydata{
+    border: 2px solid black;
+    padding: 10px;
+    border-radius: 5px;
+    background-color: rgb(239, 239, 239);
+}
+.book-details{
+    margin-bottom: 10px;
+}
+
+</style>
+    <title>Document</title>
+</head>
+<body>
+    <div class="bookadd">
+<div class="input">
+    <label for="book"> Enter Book Name </label>
+    <input type="text" palaceholder="Book Name" id="book">
+    <button id="addbook"> Add Book </button>
+    <button id="style">Style change</button>
+      <button id="showhistory">show History</button>
+</div>
+    </div>
+
+    <div class="bookhistory">
+     
+    </div>
+
+
+
+<script>
+const addBookButton = document.getElementById('addbook');
+const bookInput = document.getElementById('book');
+const bookHistory = document.querySelector('.bookhistory');
+const showHistory = document.getElementById('showhistory');
+showHistory.addEventListener('click', async() => {
+    document.body.style= null;
+    bookHistory.innerHTML = ''; // Clear existing
+    try{
+        const response = await fetch('http://localhost:3000/getbooks');
+        const books = await response.json();
+        if(books.length === 0){
+            alert("No books in history");
+            return;
+        }
+        else{
+            books.forEach(AD=>{
+                const bookbox = document.createElement('div');
+                bookbox.className = 'bookhistorydata';
+                bookbox.innerHTML = `
+                <div class="book-details">
+                    <h3>${AD.name}</h3>
+                    <h3>Fine: ₹${AD.fine}</h3>
+                    <p><strong>Added:</strong> ${new Date(AD.createdAt).toLocaleString()}</p>
+                </div>
+                
+        
+            `;
+                bookHistory.appendChild(bookbox);
+            })
+        }
+       
+    }
+    catch(error){
+        console.error('Error fetching books:', error);
+    }
+});
+
+
+
+const style = document.getElementById('style');
+style.addEventListener('click', () => {
+    bookHistory.style.display = bookHistory.style.display === 'flex' ? 'none' : 'flex';
+    bookHistory.style.flexDirection = 'column';
+});
+
+addBookButton.addEventListener('click', async () => {
+    const bookName = bookInput.value.trim();
+    if (!bookName) return alert("Enter a book name!");
+
+    try {
+        const response = await fetch('http://localhost:3000/addbook', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ name: bookName })
+        });
+
+        const data = await response.json();
+        if (response.ok) {
+            getAllData();
+            bookInput.value = '';
+        } else {
+            console.error('Failed to add book:', data.message);
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+});
+
+
+async function  getAllData(){
+    try {
+const response = await fetch('http://localhost:3000/getbooks');
+const books = await response.json();
+
+bookHistory.innerHTML = ''; // Clear existing
+
+books.forEach(book => {
+    const bookbox = document.createElement('div');
+    bookbox.className = 'bookitem';
+
+    // ⏰ Calculate time difference between now and book.createdAt
+    const createdTime = new Date(book.createdAt);
+    const currentTime = new Date();
+    const timeDiffHours = (currentTime - createdTime) / (1000 * 60 ); // difference in hours
+
+    // 💰 Fine rule: if > 1 hour → fine = ₹100
+    let fineAmount = 0;
+    if (timeDiffHours >= 1) {
+        fineAmount = 100;
+        updateFine(book.id, fineAmount);
+    }
+
+    bookbox.innerHTML = `
+        <div class="book-details">
+            <h3>${book.name}</h3>
+            <h3>Fine: ₹${book.fine = fineAmount}</h3>
+            <p><strong>Added:</strong> ${createdTime.toLocaleString()}</p>
+            <p><strong>Now:</strong> ${currentTime.toLocaleString()}</p>
+        </div>
+        <button class="return-btn" onclick="returnBook(${book.fine} ,${book.id})">Return Book</button>
+
+    `;
+
+    bookHistory.appendChild(bookbox);
+});
+
+    } catch (error) {
+        console.error('Error fetching books:', error);
+    }
+
+}
+async function updateFine(bookId, fineAmount) {
+    try {
+        await fetch(`http://localhost:3000/updatefine/${bookId}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ fine: fineAmount })
+        });
+    } catch (error) {
+        console.error('Error updating fine:', error);
+    }
+}
+
+getAllData();
+async function returnBook(fineAmount , id) {
+    document.body.innerHTML = ''; // Clear old content
+    const h2 = document.createElement('h2');
+
+    if (fineAmount > 0) {
+        h2.innerText = `⚠️ You have a fine of ₹${fineAmount}. Please pay to return the book.`;
+        alert("Book Returned Successfully (with fine)");
+       // Delete book after fine alert
+
+       await updateBook(id);
+    } else {
+        h2.innerText = `✅ Book Returned Successfully. No fine applicable.`;
+        alert("Book Returned Successfully");
+        // Delete book after success alert
+    }
+
+    document.body.appendChild(h2);
+
+    // 🔁 Go back to previous page after 2 seconds
+    setTimeout(() => {
+        location.reload();  // Reloads the same page
+    }, 2000); // 2000 milliseconds = 2 seconds
+}
+async function updateBook(bookId) {
+    try {
+        console.log("Updating book with ID:", bookId); // Debug log
+        const response = await fetch(`http://localhost:3000/updateBook/${bookId}`, {
+            method: 'PUT'
+        });
+
+        if (response.ok) {
+            getAllData();
+        } else {
+            console.error('Failed to delete book');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}
+/*async function deleteBook(bookId) {
+    try {
+        const response = await fetch(`http://localhost:3000/deletebook/${bookId}`, {
+            method: 'DELETE'
+        });
+
+        if (response.ok) {
+            getAllData();
+        } else {
+            console.error('Failed to delete book');
+        }
+    } catch (error) {
+        console.error('Error:', error);
+    }
+}*/
+
+
+</script>
+
+</body>
+</html>
